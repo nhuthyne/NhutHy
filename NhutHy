@@ -1,121 +1,514 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Bảo Hy</title>
-<style>
-  :root{
-    --bg: #FFF8E8;
-    --card: #fffefc;
-    --muted: #6b6b6b;
-    --accent-1: #FFDFA8;
-    --pastel-1: #FFE8D6;
-    --timo-purple: #6C2AA6;
-    --timo-blue: #0077C8;
-    --timo-orange: #FF7A18;
-    --shadow: 0 8px 30px rgba(19,24,38,0.08);
-  }
-  body{
-    font-family: "Inter", system-ui, sans-serif;
-    background: linear-gradient(180deg,var(--bg),#FFFDEE);
-    color: #222;
-    margin:0; padding:30px;
-    display:flex; justify-content:center; align-items:center; min-height:100vh;
-  }
-  .card{
-    background: linear-gradient(180deg,var(--card),#fff);
-    border-radius:20px;
-    padding:30px 40px;
-    box-shadow: var(--shadow);
-    text-align:center;
-    border:1px solid rgba(0,0,0,0.03);
-    max-width:420px;
-  }
-  .avatar{
-    width:120px; height:120px; border-radius:50%;
-    background:url('https://i.imgur.com/EZv40Gm.jpeg') center/cover no-repeat;
-    margin:0 auto 16px auto;
-    box-shadow:0 4px 12px rgba(0,0,0,0.1);
-    border:4px solid #fff8e8;
-  }
-  h1{margin:0; font-size:22px; color:#4b2d00;}
-  p{margin:4px 0; color:var(--muted); font-size:15px;}
-  .bank{
-    padding:16px; border-radius:12px;
-    background:linear-gradient(90deg, rgba(108,42,166,0.05), rgba(0,119,200,0.05));
-    border:1px solid rgba(108,42,166,0.08);
-    margin:20px 0;
-    text-align:left;
-  }
-  .bank .bank-name{
-    font-weight:800; font-size:16px;
-    background: linear-gradient(90deg, var(--timo-purple), var(--timo-blue) 50%, var(--timo-orange));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .bank .acct{margin-top:6px; font-weight:700; color:#0f2540;}
-  .btn{
-    display:inline-flex; align-items:center; justify-content:center;
-    padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:700;
-    margin:6px; box-shadow:0 6px 18px rgba(20,30,40,0.06);
-    transition:all .2s ease;
-  }
-  .btn:hover{transform:translateY(-2px);}
-  .btn--fb{background:linear-gradient(90deg,#3b5998,#4a66b9); color:white;}
-  .btn--zalo{background:linear-gradient(90deg,#00ADEF,#0088CC); color:white;}
-  .btn--copy{background:#fff; border:1px dashed rgba(0,0,0,0.08); color:#333;}
-  .note{
-    margin-top:12px;
-    padding:10px;
-    border-radius:8px;
-    background:linear-gradient(180deg,#fffefc,#fff);
-    border:1px solid rgba(0,0,0,0.03);
-    color:var(--muted);
-    font-size:14px;
-  }
-  footer{margin-top:18px; font-size:13px; color:var(--muted);}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Xuất Hoá Đơn LTPB</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. HỆ THỐNG MÀU SẮC CHUYÊN NGHIỆP (SLATE THEME) --- */
+        :root {
+            --primary: #0f172a;       /* Xanh đen đậm (Màu chủ đạo) */
+            --secondary: #334155;     /* Xám xanh (Màu phụ) */
+            --accent: #2563eb;        /* Xanh dương (Nút bấm chính) */
+            --bg-body: #f1f5f9;       /* Xám nhạt (Nền trang) */
+            --bg-card: #ffffff;       /* Trắng (Nền khung) */
+            --border: #e2e8f0;        /* Viền nhạt */
+            --success: #22c55e;       /* Màu xanh lá (Thành công/Đã trả) */
+            --danger: #ef4444;        /* Màu đỏ (Xoá/Chưa trả) */
+            --text-main: #1e293b;     /* Chữ đen xám */
+            --text-muted: #64748b;    /* Chữ mờ */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* --- 2. LAYOUT CHÍNH --- */
+        .container {
+            display: flex;
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+            align-items: flex-start;
+        }
+
+        /* --- 3. PANEL TRÁI: NHẬP LIỆU --- */
+        .control-panel {
+            flex: 1;
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+        }
+
+        .panel-header {
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+        }
+        .panel-header h2 { margin: 0; color: var(--primary); font-size: 1.5rem; }
+        .panel-header p { margin: 5px 0 0; color: var(--text-muted); font-size: 0.9rem; }
+
+        .form-section { margin-bottom: 20px; }
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        .col { flex: 1; }
+
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.85rem; color: var(--secondary); }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            box-sizing: border-box;
+            background: #f8fafc;
+            color: var(--text-main);
+        }
+        input:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        /* Danh sách sản phẩm */
+        .product-list { border: 1px solid var(--border); border-radius: 8px; padding: 15px; background: #f8fafc; }
+        .product-item { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .product-item input.p-name { flex: 3; }
+        .product-item input.p-qty { flex: 1; text-align: center; }
+        .product-item input.p-price { flex: 1.5; text-align: right; }
+        
+        .btn-icon {
+            width: 36px; height: 38px;
+            border: 1px solid var(--danger); color: var(--danger); background: white;
+            border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
+        }
+        .btn-icon:hover { background: var(--danger); color: white; }
+
+        /* Nút bấm chức năng */
+        .btn {
+            border: none; padding: 12px 20px; border-radius: 6px;
+            cursor: pointer; font-weight: 600; font-size: 0.9rem;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            transition: 0.2s;
+            width: 100%;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        
+        .btn-secondary { background: white; border: 1px solid var(--border); color: var(--secondary); }
+        .btn-secondary:hover { background: #f1f5f9; border-color: var(--secondary); }
+
+        .btn-outline { background: transparent; border: 1px dashed var(--secondary); color: var(--secondary); margin-top: 10px; }
+        .btn-outline:hover { border-style: solid; background: white; }
+
+        .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+
+        /* --- 4. PANEL PHẢI: HOÁ ĐƠN PREVIEW --- */
+        .preview-panel {
+            width: 400px; /* Cố định chiều rộng giống tờ giấy in */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .invoice-paper {
+            background: white;
+            width: 100%;
+            min-height: 600px;
+            padding: 30px 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            font-family: 'Courier New', Courier, monospace; /* Font kiểu in hoá đơn */
+            color: #000;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* Chi tiết Hoá Đơn */
+        .inv-header { text-align: center; border-bottom: 2px dashed #000; padding-bottom: 15px; margin-bottom: 15px; }
+        .inv-brand { font-size: 1.6rem; font-weight: 900; text-transform: uppercase; margin-bottom: 5px; letter-spacing: -1px; }
+        .inv-info { font-size: 0.8rem; margin-bottom: 15px; }
+        
+        .inv-meta { font-size: 0.85rem; margin-bottom: 15px; line-height: 1.6; border-bottom: 1px solid #ddd; padding-bottom: 10px;}
+        
+        table.inv-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 15px; }
+        table.inv-table th { text-align: left; border-bottom: 1px solid #000; padding: 5px 0; font-size: 0.8rem; text-transform: uppercase; }
+        table.inv-table td { padding: 8px 0; border-bottom: 1px dotted #ccc; vertical-align: top; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        .inv-summary { border-top: 1px solid #000; padding-top: 10px; font-size: 0.9rem; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .total-row { font-weight: bold; font-size: 1.2rem; border-top: 2px solid #000; padding-top: 8px; margin-top: 5px; }
+
+        /* QR & Footer */
+        .inv-footer { text-align: center; margin-top: 25px; font-size: 0.75rem; font-style: italic; }
+        .inv-bank { margin-top: 20px; border: 2px solid #000; padding: 10px; text-align: center; border-radius: 4px; }
+        .inv-bank-title { font-weight: bold; text-transform: uppercase; font-size: 0.9rem; }
+        .inv-bank-qr { width: 140px; height: 140px; margin: 10px auto; display: block; }
+
+        /* STAMP THANH TOÁN */
+        .status-stamp {
+            position: absolute;
+            top: 150px; left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            border: 3px solid;
+            padding: 10px 20px;
+            font-size: 2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            opacity: 0.3;
+            pointer-events: none;
+            display: none; /* Mặc định ẩn */
+        }
+        .is-paid { color: var(--success); display: block; }
+        .is-unpaid { color: var(--danger); display: block; }
+
+        /* --- 5. RESPONSIVE & PRINT --- */
+        @media (max-width: 900px) {
+            .container { flex-direction: column; align-items: center; }
+            .control-panel, .preview-panel { width: 100%; max-width: 100%; }
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .control-panel, .btn-section, .snowflake { display: none !important; }
+            .container { display: block; width: 100%; }
+            .preview-panel { width: 100%; box-shadow: none; }
+            .invoice-paper { padding: 0; width: 100%; max-width: 80mm; margin: 0 auto; box-shadow: none; } /* Chuẩn khổ in nhiệt */
+        }
+    </style>
 </head>
 <body>
-  <div class="card">
-    <div class="avatar"></div>
-    <h1>Bảo Hy</h1>
-    <p>SĐT: <a href="tel:0376138554">0376 138 554</a></p>
-    <p>Gmail: <a href="mailto:nhuthyne@gmail.com">nhuthyne@gmail.com</a></p>
 
-    <div class="bank">
-      <div class="bank-name">Timo Digital Bank</div>
-      <div class="acct">Số tài khoản: <span id="accountNum">0559632933</span></div><div style="color:#555; margin-top:4px;">Tên thụ hưởng: <strong>Trần Bùi Nhựt Hy</strong></div>
-      <button class="btn btn--copy" id="copyAccount" style="margin-top:10px;">Sao chép số tài khoản</button>
+    <div class="container">
+        
+        <div class="control-panel">
+            <div class="panel-header">
+                <h2>Thông Tin Đơn Hàng</h2>
+                <p>Nhập thông tin để tạo hoá đơn tự động</p>
+            </div>
+
+            <div class="form-section">
+                <div class="form-row">
+                    <div class="col">
+                        <label>Tên Khách Hàng</label>
+                        <input type="text" id="cust-name" placeholder="VD: Anh Nam" oninput="updateInvoice()">
+                    </div>
+                    <div class="col">
+                        <label>Số Điện Thoại</label>
+                        <input type="text" id="cust-phone" placeholder="VD: 098..." oninput="updateInvoice()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <label>Danh sách sản phẩm</label>
+                <div id="product-list" class="product-list">
+                    <div class="product-item">
+                        <input type="text" class="p-name" placeholder="Tên hàng hoá" value="Tai Nghe Bluetooth" oninput="updateInvoice()">
+                        <input type="number" class="p-qty" placeholder="SL" value="1" min="1" oninput="updateInvoice()">
+                        <input type="number" class="p-price" placeholder="Đơn giá" value="150000" oninput="updateInvoice()">
+                        <button class="btn-icon" onclick="removeRow(this)" title="Xoá">×</button>
+                    </div>
+                </div>
+                <button class="btn btn-outline" onclick="addProductRow()">+ Thêm dòng sản phẩm</button>
+            </div>
+
+            <div class="form-section">
+                <div class="form-row">
+                    <div class="col">
+                        <label>Phí vận chuyển (VNĐ)</label>
+                        <input type="number" id="ship-fee" value="0" oninput="updateInvoice()">
+                    </div>
+                    <div class="col">
+                        <label>Giảm giá</label>
+                        <div style="display: flex; gap: 5px;">
+                            <input type="number" id="discount-val" value="0" style="flex:2" oninput="updateInvoice()">
+                            <select id="discount-type" style="flex:1" onchange="updateInvoice()">
+                                <option value="money">VNĐ</option>
+                                <option value="percent">%</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="col">
+                        <label>Trạng thái thanh toán</label>
+                        <select id="payment-status" onchange="updateInvoice()">
+                            <option value="unpaid">Chưa thanh toán</option>
+                            <option value="paid">Đã thanh toán</option>
+                        </select>
+                    </div>
+                    <div class="col">
+                         <label>Ghi chú</label>
+                         <input type="text" id="note" placeholder="Lời nhắn cuối đơn..." oninput="updateInvoice()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions-grid">
+                <button class="btn btn-secondary" onclick="resetForm()">Làm mới</button>
+                <button class="btn btn-secondary" onclick="printInvoice()">🖨️ In Hoá Đơn</button>
+                <button class="btn btn-primary" onclick="downloadImage()">📸 Tải Ảnh</button>
+                <button class="btn btn-primary" onclick="copyText()">📋 Copy Text Zalo</button>
+            </div>
+        </div>
+
+        <div class="preview-panel">
+            <div id="invoice-capture" class="invoice-paper">
+                <div class="inv-header">
+                    <div class="inv-brand">LTPB STORE</div>
+                    <div class="inv-info">Hotline/Zalo: 0376138554</div>
+                    <div id="qr-zalo" style="display: flex; justify-content: center; margin-top: 5px;"></div>
+                </div>
+
+                <div class="inv-meta">
+                    <div><strong>Khách hàng:</strong> <span id="out-cust-name">Khách lẻ</span></div>
+                    <div><strong>SĐT:</strong> <span id="out-cust-phone">---</span></div>
+                    <div><strong>Ngày:</strong> <span id="out-date">...</span></div>
+                    <div><strong>Mã đơn:</strong> <span id="out-id">...</span></div>
+                </div>
+
+                <table class="inv-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50%">Tên hàng</th>
+                            <th class="text-center" style="width: 15%">SL</th>
+                            <th class="text-right" style="width: 35%">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody id="out-items">
+                        </tbody>
+                </table>
+
+                <div class="inv-summary">
+                    <div class="summary-row">
+                        <span>Tổng tiền hàng:</span>
+                        <span id="out-subtotal">0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Phí vận chuyển:</span>
+                        <span id="out-ship">0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Giảm giá:</span>
+                        <span id="out-discount">0</span>
+                    </div>
+                    <div class="total-row summary-row">
+                        <span>TỔNG CỘNG:</span>
+                        <span id="out-total">0</span>
+                    </div>
+                </div>
+
+                <div class="inv-bank">
+                    <div class="inv-bank-title">QUÉT QR THANH TOÁN</div>
+                    <img id="out-bank-qr" class="inv-bank-qr" src="" alt="QR Bank">
+                    <div><strong>TIMO</strong> - 0376138554</div>
+                    <div>TRAN BUI NHUT HY</div>
+                </div>
+
+                <div class="inv-footer">
+                    <span id="out-note">Cảm ơn quý khách đã tin tưởng LTPB Store!</span>
+                </div>
+
+                <div id="stamp" class="status-stamp is-unpaid">UNPAID</div>
+            </div>
+        </div>
     </div>
 
-    <div>
-      <a class="btn btn--fb" href="https://www.facebook.com/nhuthynee?" target="_blank">Facebook</a>
-      <a class="btn btn--zalo" href="https://zalo.me/0376138554" target="_blank">Zalo</a>
-      <button class="btn btn--copy" id="copyPhone">Sao chép SĐT</button>
-    </div>
+    <script>
+        // --- CẤU HÌNH ---
+        const ZALO_LINK = "https://zalo.me/0376138554";
+        const BANK_ID = "TIMO"; 
+        const BANK_ACC = "0376138554";
+        const BANK_TEMPLATE = "compact2"; // compact2, qr_only, print
 
-    <div class="note">
-      <strong>Ghi chú bảo mật:</strong> Trang này chỉ dùng để chia sẻ thông tin cá nhân. Không sử dụng vào mục đích khác ngoài liên hệ.
-    </div>
+        // --- HÀM KHỞI TẠO ---
+        window.onload = function() {
+            setRandomId();
+            updateInvoice();
+            
+            // Tạo QR Zalo cố định
+            new QRCode(document.getElementById("qr-zalo"), {
+                text: ZALO_LINK, width: 50, height: 50
+            });
+        };
 
-    <footer>© 2025 Bảo Hy — <a href="mailto:nhuthyne@gmail.com">nhuthyne@gmail.com</a></footer>
-  </div>
+        // --- LOGIC CHÍNH ---
+        function updateInvoice() {
+            // 1. Lấy dữ liệu Input
+            const name = document.getElementById('cust-name').value || "Khách lẻ";
+            const phone = document.getElementById('cust-phone').value || "---";
+            const ship = parseFloat(document.getElementById('ship-fee').value) || 0;
+            const discountVal = parseFloat(document.getElementById('discount-val').value) || 0;
+            const discountType = document.getElementById('discount-type').value;
+            const note = document.getElementById('note').value;
+            const status = document.getElementById('payment-status').value;
 
-<script>
-document.getElementById('copyAccount').addEventListener('click', function(){
-  const text = document.getElementById('accountNum').innerText.trim();
-  navigator.clipboard.writeText(text).then(()=>{
-    alert('Đã sao chép số tài khoản: ' + text);
-  });
-});
-document.getElementById('copyPhone').addEventListener('click', function(){
-  navigator.clipboard.writeText('0376138554').then(()=>{
-    alert('Đã sao chép số điện thoại: 0376138554');
-  });
-});
-</script>
+            // 2. Render Meta
+            document.getElementById('out-cust-name').innerText = name;
+            document.getElementById('out-cust-phone').innerText = phone;
+            document.getElementById('out-date').innerText = new Date().toLocaleString('vi-VN');
+            if(note) document.getElementById('out-note').innerText = note;
+
+            // 3. Tính toán sản phẩm
+            const rows = document.querySelectorAll('.product-item');
+            let subtotal = 0;
+            let itemsHtml = '';
+
+            rows.forEach(row => {
+                const pName = row.querySelector('.p-name').value;
+                const pQty = parseFloat(row.querySelector('.p-qty').value) || 1;
+                const pPrice = parseFloat(row.querySelector('.p-price').value) || 0;
+                
+                if(pName) {
+                    const lineTotal = pQty * pPrice;
+                    subtotal += lineTotal;
+                    itemsHtml += `
+                        <tr>
+                            <td>${pName}</td>
+                            <td class="text-center">x${pQty}</td>
+                            <td class="text-right">${formatVND(lineTotal)}</td>
+                        </tr>
+                    `;
+                }
+            });
+
+            document.getElementById('out-items').innerHTML = itemsHtml;
+
+            // 4. Tính tổng cuối
+            let discountAmount = 0;
+            if (discountType === 'percent') {
+                discountAmount = subtotal * (discountVal / 100);
+            } else {
+                discountAmount = discountVal;
+            }
+
+            const total = subtotal + ship - discountAmount;
+            const orderId = document.getElementById('out-id').innerText; // Lấy ID hiện tại
+
+            // 5. Render Số liệu
+            document.getElementById('out-subtotal').innerText = formatVND(subtotal);
+            document.getElementById('out-ship').innerText = formatVND(ship);
+            document.getElementById('out-discount').innerText = '-' + formatVND(discountAmount);
+            document.getElementById('out-total').innerText = formatVND(total);
+
+            // 6. Cập nhật QR Ngân hàng (VietQR Dynamic)
+            // Cú pháp: https://img.vietqr.io/image/<BANK>-<ACC>-<TEMPLATE>.png?amount=<AMT>&addInfo=<INFO>
+            const qrUrl = `https://img.vietqr.io/image/${BANK_ID}-${BANK_ACC}-${BANK_TEMPLATE}.png?amount=${total}&addInfo=${orderId} ${removeVietnameseTones(name)}`;
+            document.getElementById('out-bank-qr').src = qrUrl;
+
+            // 7. Cập nhật Con dấu (Stamp)
+            const stamp = document.getElementById('stamp');
+            stamp.className = 'status-stamp'; // Reset
+            if (status === 'paid') {
+                stamp.classList.add('is-paid');
+                stamp.innerText = "ĐÃ THANH TOÁN";
+            } else {
+                stamp.classList.add('is-unpaid');
+                stamp.innerText = "CHƯA THANH TOÁN";
+            }
+        }
+
+        // --- CÁC HÀM TIỆN ÍCH ---
+
+        function formatVND(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        function setRandomId() {
+            document.getElementById('out-id').innerText = "#DH" + Math.floor(10000 + Math.random() * 90000);
+        }
+
+        function addProductRow() {
+            const div = document.createElement('div');
+            div.className = 'product-item';
+            div.innerHTML = `
+                <input type="text" class="p-name" placeholder="Tên hàng hoá" oninput="updateInvoice()">
+                <input type="number" class="p-qty" placeholder="SL" value="1" oninput="updateInvoice()">
+                <input type="number" class="p-price" placeholder="Đơn giá" oninput="updateInvoice()">
+                <button class="btn-icon" onclick="removeRow(this)">×</button>
+            `;
+            document.getElementById('product-list').appendChild(div);
+        }
+
+        function removeRow(btn) {
+            btn.parentElement.remove();
+            updateInvoice();
+        }
+
+        function resetForm() {
+            if(confirm("Bạn có chắc muốn làm mới để tạo đơn khác?")) {
+                const inputs = document.querySelectorAll('input');
+                inputs.forEach(i => i.value = '');
+                document.getElementById('product-list').innerHTML = ''; // Xoá hết hàng
+                addProductRow(); // Thêm lại 1 dòng trống
+                // Reset các giá trị mặc định
+                document.getElementById('ship-fee').value = 0;
+                document.getElementById('discount-val').value = 0;
+                document.querySelector('.p-qty').value = 1;
+                setRandomId();
+                updateInvoice();
+            }
+        }
+
+        // --- CÁC HÀM XUẤT ---
+
+        function printInvoice() {
+            window.print();
+        }
+
+        function downloadImage() {
+            const invoice = document.getElementById('invoice-capture');
+            html2canvas(invoice, { scale: 2, useCORS: true }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Hoa-don-' + document.getElementById('out-id').innerText + '.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        function copyText() {
+            const name = document.getElementById('cust-name').value;
+            const total = document.getElementById('out-total').innerText;
+            const id = document.getElementById('out-id').innerText;
+            
+            let text = `🛒 HOÁ ĐƠN LTPB STORE\nMã đơn: ${id}\nKhách: ${name}\n----------------\n`;
+            
+            document.querySelectorAll('.product-item').forEach(row => {
+                const n = row.querySelector('.p-name').value;
+                const q = row.querySelector('.p-qty').value;
+                const p = row.querySelector('.p-price').value;
+                if(n) text += `+ ${n} (x${q}): ${formatVND(q*p)}\n`;
+            });
+
+            text += `----------------\n💰 TỔNG CỘNG: ${total}\n💳 STK: ${BANK_ACC} (TIMO)`;
+
+            navigator.clipboard.writeText(text).then(() => alert("Đã sao chép nội dung đơn hàng!"));
+        }
+
+        // Hàm bỏ dấu tiếng Việt để tạo nội dung QR không bị lỗi
+        function removeVietnameseTones(str) {
+            str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g,"a"); 
+            str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g,"e"); 
+            str = str.replace(/ì|í|ị|ỉ|ĩ/g,"i"); 
+            str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g,"o"); 
+            str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g,"u"); 
+            str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g,"y"); 
+            str = str.replace(/đ/g,"d");
+            return str;
+        }
+    </script>
 </body>
 </html>
